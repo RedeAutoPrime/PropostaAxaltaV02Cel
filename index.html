@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Proposta Comercial - Rede AutoPrime</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Remove o destaque de toque em alguns navegadores */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh; /* Para suporte a viewport dinâmica */
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            transition: all 0.4s ease-in-out;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.slide-out-left {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-100%);
+            z-index: 1;
+        }
+
+        .slide.slide-out-right {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            z-index: 1;
+        }
+
+        .slide-inner {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 20px;
+            padding-bottom: 100px; /* Espaço para navegação */
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ff6b35;
+            padding-bottom: 15px;
+            flex-shrink: 0;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 180px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            padding: 5px;
+        }
+
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .slide-number {
+            background: #ff6b35;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 0;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #ff6b35;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            border-left: 4px solid #ff6b35;
+            padding-left: 15px;
+        }
+
+        h3 {
+            color: #2d2d2d;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            margin-bottom: 10px;
+            padding: 12px;
+            background: linear-gradient(90deg, #f8f8f8 0%, #e8e8e8 100%);
+            border-left: 4px solid #ff6b35;
+            border-radius: 5px;
+            transition: transform 0.3s ease;
+            position: relative;
+            font-size: 13px;
+        }
+
+        li::before {
+            content: "✓";
+            color: #ff6b35;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .pricing-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 15px;
+            text-align: center;
+            transform: scale(1);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 2px solid #ff6b35;
+        }
+
+        .price {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #ff6b35;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.1);
+            padding: 8px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            width: auto;
+            max-width: calc(100vw - 30px);
+        }
+
+        .nav-btn {
+            padding: 10px 15px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-size: 12px;
+            flex: 1;
+            min-height: 44px; /* Acessibilidade */
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .slide-indicators {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .indicator {
+            width: 10px;
+            height: 10px;
+            min-width: 40px;
+            min-height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .indicator::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active::after {
+            background: #ff6b35;
+            transform: scale(1.2);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 15px;
+            margin: 15px 0;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 2px solid #ff6b35;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .feature-item {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff6b35;
+            transition: transform 0.3s ease;
+            border: 1px solid #e8e8e8;
+        }
+
+        .feature-item h3 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide.active .slide-content > * {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .slide.active .slide-content > *:nth-child(2) { animation-delay: 0.1s; }
+        .slide.active .slide-content > *:nth-child(3) { animation-delay: 0.2s; }
+        .slide.active .slide-content > *:nth-child(4) { animation-delay: 0.3s; }
+        
+        /* Ajuste para evitar scroll horizontal em qualquer tela */
+        @media screen {
+            html, body {
+                overflow-x: hidden;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide active">
+            <div class="slide-inner">
+                <div class="header">
+                    <div class="logo">
+                        <img src="Rede Auto Primefonteazul.png" alt="AutoPrime Logo">
+                    </div>
+                    <div class="slide-number"></div>
+                </div>
+                <div class="slide-content">
+                    <h1>Proposta Comercial</h1>
+                    <div class="highlight-box">
+                        <h2 style="color: #ff6b35; border: none; padding: 0; margin-bottom: 15px; font-size: 1.2em;">Treinamento de Regulação de Sinistros</h2>
+                        <h3 style="color: white; margin: 0; font-size: 1.1em;">Módulo Avançado</h3>
+                    </div>
+                    <p style="text-align: center; font-size: 1em; color: #666; margin-top: 20px;">
+                        Capacitação especializada para profissionais do setor automotivo
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-inner">
+                <div class="header">
+                    <div class="logo">
+                        <img src="Rede Auto Primefonteazul.png" alt="AutoPrime Logo">
+                    </div>
+                    <div class="slide-number"></div>
+                </div>
+                <div class="slide-content">
+                    <h2>Conteúdo do Treinamento</h2>
+                    <ul>
+                        <li>Critérios fundamentais para o orçamento inicial</li>
+                        <li>Ressalvas e pareceres no orçamento inicial</li>
+                        <li>POP – Procedimento Operacional Padrão do Orçamentista de Seguros</li>
+                        <li>O que é o processo de Orientação de complementos para a produção</li>
+                        <li>Como implementar a Orientação de complementos na produção</li>
+                        <li>Itens de segurança passiva e ativa</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-inner">
+                <div class="header">
+                    <div class="logo">
+                        <img src="Rede Auto Primefonteazul.png" alt="AutoPrime Logo">
+                    </div>
+                    <div class="slide-number"></div>
+                </div>
+                <div class="slide-content">
+                    <h2>Conteúdo do Treinamento - Continuação</h2>
+                    <ul>
+                        <li>Alinhamento do fluxo de complementos com a produção</li>
+                        <li>Ressalvas e pareceres no orçamento complementar</li>
+                        <li>Procedimento de conferência e realização de tréplica nas aprovações da seguradora</li>
+                        <li>Como cobrar Difuminado, Estiramento, Diagnóstico eletrônico</li>
+                        <li>Dicas e melhores práticas de utilização do Sistema de Orçamentação Cília</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-inner">
+                <div class="header">
+                    <div class="logo">
+                        <img src="Rede Auto Primefonteazul.png" alt="AutoPrime Logo">
+                    </div>
+                    <div class="slide-number"></div>
+                </div>
+                <div class="slide-content">
+                    <h2>Materiais e Recursos Inclusos</h2>
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <h3>📊 Dashboard Exclusivo</h3>
+                            <p>Ranking de Tíquete médio de M.O. por carro disponível por 12 meses</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>📋 Modelos Prontos</h3>
+                            <p>10 Modelos prontos de pareceres técnicos</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>📚 Material Digital</h3>
+                            <p>Apostila digital completa</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>📄 POP Digital</h3>
+                            <p>PDF do POP do Orçamentista</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>💼 Casos Práticos</h3>
+                            <p>Exercícios em casos reais</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>🏆 Certificação</h3>
+                            <p>Teste on-line com certificação individual</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-inner">
+                <div class="header">
+                    <div class="logo">
+                        <img src="Rede Auto Primefonteazul.png" alt="AutoPrime Logo">
+                    </div>
+                    <div class="slide-number"></div>
+                </div>
+                <div class="slide-content">
+                    <h2>Formato e Duração</h2>
+                    <div class="highlight-box">
+                        <h3 style="color: #ff6b35; margin-bottom: 15px;">⏰ Duração Total: 16 horas</h3>
+                        <p style="font-size: 1.1em; margin-bottom: 10px;">Dividido em 5 encontros</p>
+                        <p style="font-size: 1em;">📹 Formato: On-line ao vivo sem gravação do conteúdo</p>
+                    </div>
+                    <div style="background: #f8f8f8; padding: 18px; border-radius: 15px; margin-top: 20px; text-align: center; border: 1px solid #e8e8e8;">
+                        <h3 style="color: #ff6b35; margin-bottom: 15px;">Vantagens do Formato Ao Vivo</h3>
+                        <ul style="text-align: left; max-width: 600px; margin: 0 auto;">
+                            <li>Interação direta com o instrutor</li>
+                            <li>Esclarecimento de dúvidas em tempo real</li>
+                            <li>Networking com outros profissionais</li>
+                            <li>Conteúdo sempre atualizado</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-inner">
+                <div class="header">
+                    <div class="logo">
+                        <img src="Rede Auto Primefonteazul.png" alt="AutoPrime Logo">
+                    </div>
+                    <div class="slide-number"></div>
+                </div>
+                <div class="slide-content">
+                    <h2>Opções de Investimento</h2>
+                    <div class="pricing-grid">
+                        <div class="pricing-card">
+                            <h3>1 Treinamento de 16h</h3>
+                            <div class="price">R$ 72.000</div>
+                            <p>Apenas o Treinamento</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>2 Treinamentos de 16h</h3>
+                            <div class="price">R$ 130.000</div>
+                            <p>2 Treinamentos com 16h cada</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>3 Treinamentos de 16h</h3>
+                            <div class="price">R$ 145.000</div>
+                            <p>3 Treinamentos com 16h cada</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>4 Treinamentos de 16h</h3>
+                            <div class="price">R$ 150.000</div>
+                            <p>4 Treinamentos com 16h cada</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>40 Reuniões Individuais</h3>
+                            <div class="price">Treinamento + R$ 8.000</div>
+                            <p>40 reuniões individuais</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>80 Reuniões Individuais</h3>
+                            <div class="price">Treinamento + R$ 16.000</div>
+                            <p>80 reuniões individuais</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>120 Reuniões Individuais</h3>
+                            <div class="price">Treinamento + R$ 24.000</div>
+                            <p>120 reuniões individuais</p>
+                        </div>
+                        <div class="pricing-card">
+                            <h3>160 Reuniões Individuais</h3>
+                            <div class="price">Treinamento + R$ 32.000</div>
+                            <p>160 reuniões individuais</p>
+                        </div>
+                    </div>
+                    <div class="highlight-box" style="margin-top: 20px;">
+                        <h3 style="color: #ff6b35; margin-bottom: 10px;">💳 Forma de Pagamento</h3>
+                        <p style="font-size: 1.1em;">Faturado em 1+1 (30 dias)</p>
+                        <p style="font-size: 0.8em; margin-top: 5px;">*Reuniões individuais de até 1h para avaliação de orçamento e diagnóstico</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Anterior</button>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Próximo</button>
+    </div>
+
+    <div class="slide-indicators">
+        <div class="indicator" onclick="goToSlide(0)"></div>
+        <div class="indicator" onclick="goToSlide(1)"></div>
+        <div class="indicator" onclick="goToSlide(2)"></div>
+        <div class="indicator" onclick="goToSlide(3)"></div>
+        <div class="indicator" onclick="goToSlide(4)"></div>
+        <div class="indicator" onclick="goToSlide(5)"></div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const indicators = document.querySelectorAll('.indicator');
+        const slideNumbers = document.querySelectorAll('.slide-number');
+        const totalSlides = slides.length;
+        let isTransitioning = false;
+
+        function updateSlide() {
+            if (isTransitioning) return;
+            
+            isTransitioning = true;
+            
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'slide-out-left', 'slide-out-right');
+                slide.querySelector('.slide-number').textContent = `${index + 1} / ${totalSlides}`;
+            });
+
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('slide-out-left');
+                } else {
+                    slide.classList.add('slide-out-right');
+                }
+            });
+
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentSlide);
+            });
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+            
+            setTimeout(() => {
+                isTransitioning = false;
+            }, 400);
+        }
+
+        function changeSlide(direction) {
+            if (isTransitioning) return;
+            
+            const newSlide = currentSlide + direction;
+            if (newSlide >= 0 && newSlide < totalSlides) {
+                currentSlide = newSlide;
+                updateSlide();
+            }
+        }
+
+        function goToSlide(slideIndex) {
+            if (isTransitioning) return;
+            
+            if (slideIndex >= 0 && slideIndex < totalSlides && slideIndex !== currentSlide) {
+                currentSlide = slideIndex;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        let startX = 0;
+        let endX = 0;
+        let startY = 0;
+        let endY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', function(e) {
+            endX = e.changedTouches[0].clientX;
+            endY = e.changedTouches[0].clientY;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const threshold = 50;
+            const diffX = startX - endX;
+            const diffY = Math.abs(startY - endY);
+
+            // Apenas dispara a transição se o swipe for predominantemente horizontal
+            if (Math.abs(diffX) > threshold && diffY < Math.abs(diffX) * 0.5) {
+                if (diffX > 0) {
+                    changeSlide(1);
+                } else {
+                    changeSlide(-1);
+                }
+            }
+        }
+
+        updateSlide();
+    </script>
+</body>
+</html>
